@@ -30,3 +30,8 @@ inference = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["code_review_env*", "server*", "graders*", "tasks*"]
+
+[project.scripts]
+openenv-server = "server.app:main"
+server = "server.app:main"
+

@@ -15,6 +15,7 @@ from server.config import config
 from server.logger import logger
 from server.middleware import rate_limit_middleware, prune_buckets
 import asyncio
+import uvicorn
 
 # Create the FastAPI application
 app = create_app(
@@ -72,3 +73,17 @@ async def verify_api_key(request: Request, call_next):
 
 # Register the rate limiting middleware
 app.middleware("http")(rate_limit_middleware)
+
+def main():
+    """Entry point for the Meta deployment platform."""
+    logger.info(f"Starting server on port {config.port}")
+    uvicorn.run(
+        "server.app:app",
+        host="0.0.0.0",
+        port=config.port,
+        log_level=config.log_level.lower(),
+        limit_concurrency=50
+    )
+
+if __name__ == "__main__":
+    main()
