@@ -1,0 +1,39 @@
+{
+  "id": "medium_004",
+  "difficulty": "medium",
+  "max_steps": 25,
+  "review_prompt": "Review this stack implementation and its usage in the expression evaluator.",
+  "buggy_files": {
+    "stack.py": "class Stack:\n    def __init__(self):\n        self._items = []\n\n    def push(self, item):\n        self._items.append(item)\n\n    def pop(self):\n        return self._items.pop()\n\n    def peek(self):\n        return self._items[-1]\n\n    def is_empty(self):\n        return len(self._items) == 0\n\n    def size(self):\n        return len(self._items)\n",
+    "evaluator.py": "from stack import Stack\n\n\ndef is_balanced(expression):\n    \"\"\"Check if parentheses/brackets are balanced.\"\"\"\n    stack = Stack()\n    opening = '({['\n    closing = ')}]'\n    matches = {')': '(', '}': '{', ']': '['}\n\n    for char in expression:\n        if char in opening:\n            stack.push(char)\n        elif char in closing:\n            if stack.is_empty():\n                return False\n            top = stack.pop()\n            if top != matches[char]:\n                return False\n\n    return True\n\n\ndef evaluate_postfix(expression):\n    \"\"\"Evaluate a postfix expression like '3 4 + 2 *'.\"\"\"\n    stack = Stack()\n    tokens = expression.split()\n\n    for token in tokens:\n        if token.isdigit():\n            stack.push(token)\n        else:\n            b = stack.pop()\n            a = stack.pop()\n            if token == '+':\n                stack.push(a + b)\n            elif token == '-':\n                stack.push(a - b)\n            elif token == '*':\n                stack.push(a * b)\n            elif token == '/':\n                stack.push(a / b)\n\n    return stack.pop()\n"
+  },
+  "correct_files": {
+    "stack.py": "class Stack:\n    def __init__(self):\n        self._items = []\n\n    def push(self, item):\n        self._items.append(item)\n\n    def pop(self):\n        return self._items.pop()\n\n    def peek(self):\n        return self._items[-1]\n\n    def is_empty(self):\n        return len(self._items) == 0\n\n    def size(self):\n        return len(self._items)\n",
+    "evaluator.py": "from stack import Stack\n\n\ndef is_balanced(expression):\n    \"\"\"Check if parentheses/brackets are balanced.\"\"\"\n    stack = Stack()\n    opening = '({['\n    closing = ')}]'\n    matches = {')': '(', '}': '{', ']': '['}\n\n    for char in expression:\n        if char in opening:\n            stack.push(char)\n        elif char in closing:\n            if stack.is_empty():\n                return False\n            top = stack.pop()\n            if top != matches[char]:\n                return False\n\n    return stack.is_empty()\n\n\ndef evaluate_postfix(expression):\n    \"\"\"Evaluate a postfix expression like '3 4 + 2 *'.\"\"\"\n    stack = Stack()\n    tokens = expression.split()\n\n    for token in tokens:\n        if token.isdigit():\n            stack.push(int(token))\n        else:\n            b = stack.pop()\n            a = stack.pop()\n            if token == '+':\n                stack.push(a + b)\n            elif token == '-':\n                stack.push(a - b)\n            elif token == '*':\n                stack.push(a * b)\n            elif token == '/':\n                stack.push(a / b)\n\n    return stack.pop()\n"
+  },
+  "bugs": [
+    {
+      "file": "evaluator.py",
+      "line": 21,
+      "bug_type": "logic_error",
+      "description": "is_balanced returns True even if stack still has unmatched opening brackets. Should return stack.is_empty().",
+      "severity": "high",
+      "fix": {
+        "original": "    return True",
+        "fixed": "    return stack.is_empty()"
+      }
+    },
+    {
+      "file": "evaluator.py",
+      "line": 31,
+      "bug_type": "type_error",
+      "description": "Pushing token as string instead of int. Arithmetic operations will concatenate strings instead of computing.",
+      "severity": "high",
+      "fix": {
+        "original": "            stack.push(token)",
+        "fixed": "            stack.push(int(token))"
+      }
+    }
+  ],
+  "test_code": "from evaluator import is_balanced, evaluate_postfix\n\ndef test_balanced():\n    assert is_balanced(\"(())\") == True\n    assert is_balanced(\"(()\") == False\n\ndef test_postfix():\n    assert evaluate_postfix(\"3 4 +\") == 7\n    assert evaluate_postfix(\"3 4 + 2 *\") == 14\n"
+}

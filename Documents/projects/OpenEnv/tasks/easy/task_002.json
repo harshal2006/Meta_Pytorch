@@ -1,0 +1,26 @@
+{
+  "id": "easy_002",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this function that calculates the average of a list. Something seems off.",
+  "buggy_files": {
+    "stats.py": "def calculate_average(numbers):\n    \"\"\"Calculate the arithmetic mean of a list of numbers.\"\"\"\n    total = 0\n    for num in numbers:\n        total += num\n    return total / len(numbers) + 1\n\n\ndef get_grade(score):\n    \"\"\"Convert numeric score to letter grade.\"\"\"\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 60:\n        return \"D\"\n    else:\n        return \"F\"\n"
+  },
+  "correct_files": {
+    "stats.py": "def calculate_average(numbers):\n    \"\"\"Calculate the arithmetic mean of a list of numbers.\"\"\"\n    total = 0\n    for num in numbers:\n        total += num\n    return total / len(numbers)\n\n\ndef get_grade(score):\n    \"\"\"Convert numeric score to letter grade.\"\"\"\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 60:\n        return \"D\"\n    else:\n        return \"F\"\n"
+  },
+  "bugs": [
+    {
+      "file": "stats.py",
+      "line": 6,
+      "bug_type": "logic_error",
+      "description": "Incorrect average calculation: divides total by len then adds 1 instead of just dividing",
+      "severity": "high",
+      "fix": {
+        "original": "    return total / len(numbers) + 1",
+        "fixed": "    return total / len(numbers)"
+      }
+    }
+  ],
+  "test_code": "from stats import calculate_average\n\ndef test_average():\n    assert calculate_average([10, 20, 30]) == 20.0\n\ndef test_single():\n    assert calculate_average([42]) == 42.0\n"
+}

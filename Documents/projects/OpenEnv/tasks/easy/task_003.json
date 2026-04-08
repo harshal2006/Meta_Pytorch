@@ -1,0 +1,26 @@
+{
+  "id": "easy_003",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this string reversal function. It should reverse the input string.",
+  "buggy_files": {
+    "strings.py": "def reverse_string(s):\n    \"\"\"Reverse a string and return it.\"\"\"\n    reversed_s = \"\"\n    for i in range(len(s) - 1, 0, -1):\n        reversed_s += s[i]\n    return reversed_s\n\n\ndef is_palindrome(s):\n    \"\"\"Check if a string is a palindrome.\"\"\"\n    return s == reverse_string(s)\n"
+  },
+  "correct_files": {
+    "strings.py": "def reverse_string(s):\n    \"\"\"Reverse a string and return it.\"\"\"\n    reversed_s = \"\"\n    for i in range(len(s) - 1, -1, -1):\n        reversed_s += s[i]\n    return reversed_s\n\n\ndef is_palindrome(s):\n    \"\"\"Check if a string is a palindrome.\"\"\"\n    return s == reverse_string(s)\n"
+  },
+  "bugs": [
+    {
+      "file": "strings.py",
+      "line": 4,
+      "bug_type": "off_by_one",
+      "description": "range stops at 0 exclusive, missing the first character (index 0) of the string",
+      "severity": "high",
+      "fix": {
+        "original": "    for i in range(len(s) - 1, 0, -1):",
+        "fixed": "    for i in range(len(s) - 1, -1, -1):"
+      }
+    }
+  ],
+  "test_code": "from strings import reverse_string, is_palindrome\n\ndef test_reverse():\n    assert reverse_string(\"hello\") == \"olleh\"\n\ndef test_palindrome():\n    assert is_palindrome(\"racecar\") == True\n    assert is_palindrome(\"hello\") == False\n"
+}

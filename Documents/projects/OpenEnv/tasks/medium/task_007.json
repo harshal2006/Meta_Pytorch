@@ -1,0 +1,21 @@
+{
+  "id": "medium_007", "difficulty": "medium", "max_steps": 25,
+  "review_prompt": "Review this temperature converter and formatter module.",
+  "buggy_files": {
+    "converter.py": "def celsius_to_fahrenheit(celsius):\n    return celsius * 9 / 5 + 32\n\ndef fahrenheit_to_celsius(fahrenheit):\n    return (fahrenheit - 32) * 9 / 5\n\ndef celsius_to_kelvin(celsius):\n    return celsius + 273.15\n",
+    "formatter.py": "from converter import celsius_to_fahrenheit, fahrenheit_to_celsius\n\ndef format_temp(value, unit):\n    \"\"\"Format temperature with unit conversion info.\"\"\"\n    if unit == 'C':\n        f_val = celsius_to_fahrenheit(value)\n        return f\"{value}°C = {f_val:.1f}°F\"\n    elif unit == 'F':\n        c_val = fahrenheit_to_celsius(value)\n        return f\"{value}°F = {c_val:.1f}°C\"\n    return f\"{value}°{unit}\"\n"
+  },
+  "correct_files": {
+    "converter.py": "def celsius_to_fahrenheit(celsius):\n    return celsius * 9 / 5 + 32\n\ndef fahrenheit_to_celsius(fahrenheit):\n    return (fahrenheit - 32) * 5 / 9\n\ndef celsius_to_kelvin(celsius):\n    return celsius + 273.15\n",
+    "formatter.py": "from converter import celsius_to_fahrenheit, fahrenheit_to_celsius\n\ndef format_temp(value, unit):\n    \"\"\"Format temperature with unit conversion info.\"\"\"\n    if unit == 'C':\n        f_val = celsius_to_fahrenheit(value)\n        return f\"{value}°C = {f_val:.1f}°F\"\n    elif unit == 'F':\n        c_val = fahrenheit_to_celsius(value)\n        return f\"{value}°F = {c_val:.1f}°C\"\n    return f\"{value}°{unit}\"\n"
+  },
+  "bugs": [
+    {
+      "file": "converter.py", "line": 5, "bug_type": "logic_error",
+      "description": "fahrenheit_to_celsius multiplies by 9/5 instead of 5/9. Formula should be (F-32) * 5/9.",
+      "severity": "critical",
+      "fix": { "original": "    return (fahrenheit - 32) * 9 / 5", "fixed": "    return (fahrenheit - 32) * 5 / 9" }
+    }
+  ],
+  "test_code": "from converter import fahrenheit_to_celsius\ndef test_boiling():\n    assert abs(fahrenheit_to_celsius(212) - 100.0) < 0.01\ndef test_freezing():\n    assert abs(fahrenheit_to_celsius(32) - 0.0) < 0.01\n"
+}

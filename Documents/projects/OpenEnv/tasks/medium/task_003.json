@@ -1,0 +1,39 @@
+{
+  "id": "medium_003",
+  "difficulty": "medium",
+  "max_steps": 25,
+  "review_prompt": "Review this file I/O and data parsing module. Look for error handling issues.",
+  "buggy_files": {
+    "parser.py": "import json\n\n\ndef read_config(filepath):\n    \"\"\"Read and parse a JSON configuration file.\"\"\"\n    with open(filepath, 'r') as f:\n        data = json.load(f)\n    return data\n\n\ndef parse_csv_line(line):\n    \"\"\"Parse a single CSV line into fields.\"\"\"\n    fields = line.split(',')\n    return [f.strip() for f in fields]\n\n\ndef parse_records(lines):\n    \"\"\"Parse multiple CSV lines into a list of dicts.\n    First line is the header.\"\"\"\n    if not lines:\n        return []\n    headers = parse_csv_line(lines[0])\n    records = []\n    for line in lines[1:]:\n        values = parse_csv_line(line)\n        record = dict(zip(headers, values))\n        records.append(record)\n    return records\n",
+    "validator.py": "def validate_record(record, required_fields):\n    \"\"\"Validate that a record contains all required fields.\"\"\"\n    missing = []\n    for field in required_fields:\n        if field not in record:\n            missing.append(field)\n    return len(missing) == 0\n\n\ndef validate_age(value):\n    \"\"\"Validate that age is a positive integer.\"\"\"\n    age = int(value)\n    return age > 0\n\n\ndef validate_email(email):\n    \"\"\"Basic email validation.\"\"\"\n    return '@' in email and '.' in email\n"
+  },
+  "correct_files": {
+    "parser.py": "import json\n\n\ndef read_config(filepath):\n    \"\"\"Read and parse a JSON configuration file.\"\"\"\n    with open(filepath, 'r') as f:\n        data = json.load(f)\n    return data\n\n\ndef parse_csv_line(line):\n    \"\"\"Parse a single CSV line into fields.\"\"\"\n    fields = line.split(',')\n    return [f.strip() for f in fields]\n\n\ndef parse_records(lines):\n    \"\"\"Parse multiple CSV lines into a list of dicts.\n    First line is the header.\"\"\"\n    if not lines:\n        return []\n    headers = parse_csv_line(lines[0])\n    records = []\n    for line in lines[1:]:\n        values = parse_csv_line(line)\n        record = dict(zip(headers, values))\n        records.append(record)\n    return records\n",
+    "validator.py": "def validate_record(record, required_fields):\n    \"\"\"Validate that a record contains all required fields.\"\"\"\n    missing = []\n    for field in required_fields:\n        if field not in record:\n            missing.append(field)\n    return len(missing) == 0\n\n\ndef validate_age(value):\n    \"\"\"Validate that age is a positive integer.\"\"\"\n    try:\n        age = int(value)\n    except (ValueError, TypeError):\n        return False\n    return age > 0\n\n\ndef validate_email(email):\n    \"\"\"Basic email validation.\"\"\"\n    if not email or not isinstance(email, str):\n        return False\n    return '@' in email and '.' in email\n"
+  },
+  "bugs": [
+    {
+      "file": "validator.py",
+      "line": 12,
+      "bug_type": "missing_check",
+      "description": "validate_age calls int(value) without try/except. Non-numeric strings will raise ValueError.",
+      "severity": "high",
+      "fix": {
+        "original": "    age = int(value)\n    return age > 0",
+        "fixed": "    try:\n        age = int(value)\n    except (ValueError, TypeError):\n        return False\n    return age > 0"
+      }
+    },
+    {
+      "file": "validator.py",
+      "line": 17,
+      "bug_type": "missing_check",
+      "description": "validate_email doesn't handle None or non-string inputs, causing AttributeError on 'in' check.",
+      "severity": "medium",
+      "fix": {
+        "original": "    return '@' in email and '.' in email",
+        "fixed": "    if not email or not isinstance(email, str):\n        return False\n    return '@' in email and '.' in email"
+      }
+    }
+  ],
+  "test_code": "from validator import validate_age, validate_email\n\ndef test_age_invalid():\n    assert validate_age(\"abc\") == False\n    assert validate_age(None) == False\n\ndef test_age_valid():\n    assert validate_age(\"25\") == True\n\ndef test_email_none():\n    assert validate_email(None) == False\n\ndef test_email_valid():\n    assert validate_email(\"test@example.com\") == True\n"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "hard_004", "difficulty": "hard", "max_steps": 40,
+  "review_prompt": "Review this data pipeline: CSV reader, data transformer, and aggregator. Look for data integrity and edge case bugs.",
+  "buggy_files": {
+    "reader.py": "def read_csv(text):\n    \"\"\"Parse CSV text into list of dicts.\"\"\"\n    lines = text.strip().split('\\n')\n    if len(lines) < 2:\n        return []\n    headers = [h.strip() for h in lines[0].split(',')]\n    records = []\n    for line in lines[1:]:\n        values = [v.strip() for v in line.split(',')]\n        record = dict(zip(headers, values))\n        records.append(record)\n    return records\n",
+    "transformer.py": "def cast_numeric(records, fields):\n    \"\"\"Cast specified fields to float.\"\"\"\n    result = []\n    for record in records:\n        new_record = record.copy()\n        for field in fields:\n            if field in new_record:\n                new_record[field] = float(new_record[field])\n        result.append(new_record)\n    return result\n\ndef filter_records(records, field, min_val=None, max_val=None):\n    \"\"\"Filter records by field value range.\"\"\"\n    result = []\n    for record in records:\n        val = record.get(field)\n        if val is None:\n            continue\n        if min_val is not None and val < min_val:\n            continue\n        if max_val is not None and val >= max_val:\n            continue\n        result.append(record)\n    return result\n",
+    "aggregator.py": "def group_by(records, key):\n    \"\"\"Group records by a key field.\"\"\"\n    groups = {}\n    for record in records:\n        group_key = record.get(key, 'unknown')\n        if group_key not in groups:\n            groups[group_key] = []\n        groups[group_key] = [record]\n    return groups\n\ndef aggregate_sum(groups, field):\n    \"\"\"Sum a numeric field within each group.\"\"\"\n    result = {}\n    for key, records in groups.items():\n        total = sum(r.get(field, 0) for r in records)\n        result[key] = total\n    return result\n\ndef pipeline(csv_text, group_field, sum_field, numeric_fields=None):\n    from reader import read_csv\n    from transformer import cast_numeric, filter_records\n    records = read_csv(csv_text)\n    if numeric_fields:\n        records = cast_numeric(records, numeric_fields)\n    groups = group_by(records, group_field)\n    return aggregate_sum(groups, sum_field)\n"
+  },
+  "correct_files": {
+    "reader.py": "def read_csv(text):\n    \"\"\"Parse CSV text into list of dicts.\"\"\"\n    lines = text.strip().split('\\n')\n    if len(lines) < 2:\n        return []\n    headers = [h.strip() for h in lines[0].split(',')]\n    records = []\n    for line in lines[1:]:\n        values = [v.strip() for v in line.split(',')]\n        record = dict(zip(headers, values))\n        records.append(record)\n    return records\n",
+    "transformer.py": "def cast_numeric(records, fields):\n    \"\"\"Cast specified fields to float.\"\"\"\n    result = []\n    for record in records:\n        new_record = record.copy()\n        for field in fields:\n            if field in new_record:\n                try:\n                    new_record[field] = float(new_record[field])\n                except (ValueError, TypeError):\n                    new_record[field] = 0.0\n        result.append(new_record)\n    return result\n\ndef filter_records(records, field, min_val=None, max_val=None):\n    \"\"\"Filter records by field value range.\"\"\"\n    result = []\n    for record in records:\n        val = record.get(field)\n        if val is None:\n            continue\n        if min_val is not None and val < min_val:\n            continue\n        if max_val is not None and val > max_val:\n            continue\n        result.append(record)\n    return result\n",
+    "aggregator.py": "def group_by(records, key):\n    \"\"\"Group records by a key field.\"\"\"\n    groups = {}\n    for record in records:\n        group_key = record.get(key, 'unknown')\n        if group_key not in groups:\n            groups[group_key] = []\n        groups[group_key].append(record)\n    return groups\n\ndef aggregate_sum(groups, field):\n    \"\"\"Sum a numeric field within each group.\"\"\"\n    result = {}\n    for key, records in groups.items():\n        total = sum(r.get(field, 0) for r in records)\n        result[key] = total\n    return result\n\ndef pipeline(csv_text, group_field, sum_field, numeric_fields=None):\n    from reader import read_csv\n    from transformer import cast_numeric, filter_records\n    records = read_csv(csv_text)\n    if numeric_fields:\n        records = cast_numeric(records, numeric_fields)\n    groups = group_by(records, group_field)\n    return aggregate_sum(groups, sum_field)\n"
+  },
+  "bugs": [
+    {
+      "file": "aggregator.py", "line": 8, "bug_type": "logic_error",
+      "description": "group_by replaces group list with [record] instead of appending. Only last record per group is kept.",
+      "severity": "critical",
+      "fix": { "original": "        groups[group_key] = [record]", "fixed": "        groups[group_key].append(record)" }
+    },
+    {
+      "file": "transformer.py", "line": 8, "bug_type": "missing_check",
+      "description": "cast_numeric doesn't handle non-numeric strings. float('abc') raises ValueError.",
+      "severity": "high",
+      "fix": { "original": "                new_record[field] = float(new_record[field])", "fixed": "                try:\n                    new_record[field] = float(new_record[field])\n                except (ValueError, TypeError):\n                    new_record[field] = 0.0" }
+    },
+    {
+      "file": "transformer.py", "line": 20, "bug_type": "wrong_operator",
+      "description": "filter_records uses >= for max_val exclusion. Should be > to include the boundary value.",
+      "severity": "medium",
+      "fix": { "original": "        if max_val is not None and val >= max_val:", "fixed": "        if max_val is not None and val > max_val:" }
+    }
+  ],
+  "test_code": "from aggregator import group_by, pipeline\ndef test_group_by():\n    records = [{'dept': 'A', 'val': 1}, {'dept': 'A', 'val': 2}, {'dept': 'B', 'val': 3}]\n    groups = group_by(records, 'dept')\n    assert len(groups['A']) == 2\ndef test_pipeline():\n    csv = 'dept,amount\\nA,10\\nA,20\\nB,30'\n    result = pipeline(csv, 'dept', 'amount', ['amount'])\n    assert result['A'] == 30.0\n"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "easy_006",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this dictionary lookup function for potential issues.",
+  "buggy_files": {
+    "lookup.py": "def safe_get(dictionary, key, default=None):\n    \"\"\"Safely get a value from a dictionary.\"\"\"\n    if key in dictionary:\n        return dictionary[key]\n    return default\n\n\ndef count_words(text):\n    \"\"\"Count occurrences of each word in the text.\"\"\"\n    words = text.split()\n    counts = {}\n    for word in words:\n        word = word.lower()\n        counts[word] = counts[word] + 1\n    return counts\n"
+  },
+  "correct_files": {
+    "lookup.py": "def safe_get(dictionary, key, default=None):\n    \"\"\"Safely get a value from a dictionary.\"\"\"\n    if key in dictionary:\n        return dictionary[key]\n    return default\n\n\ndef count_words(text):\n    \"\"\"Count occurrences of each word in the text.\"\"\"\n    words = text.split()\n    counts = {}\n    for word in words:\n        word = word.lower()\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n"
+  },
+  "bugs": [
+    {
+      "file": "lookup.py",
+      "line": 14,
+      "bug_type": "missing_check",
+      "description": "KeyError when word not yet in counts dict. Should use counts.get(word, 0) instead of counts[word]",
+      "severity": "high",
+      "fix": {
+        "original": "        counts[word] = counts[word] + 1",
+        "fixed": "        counts[word] = counts.get(word, 0) + 1"
+      }
+    }
+  ],
+  "test_code": "from lookup import count_words\n\ndef test_count():\n    result = count_words(\"hello world hello\")\n    assert result == {\"hello\": 2, \"world\": 1}\n\ndef test_empty():\n    assert count_words(\"\") == {}\n"
+}

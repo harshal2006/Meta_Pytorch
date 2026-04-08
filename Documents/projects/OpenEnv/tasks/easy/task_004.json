@@ -1,0 +1,26 @@
+{
+  "id": "easy_004",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this function that finds the maximum value in a list.",
+  "buggy_files": {
+    "search.py": "def find_max(numbers):\n    \"\"\"Find and return the maximum value in a list.\"\"\"\n    if not numbers:\n        return None\n    max_val = 0\n    for num in numbers:\n        if num > max_val:\n            max_val = num\n    return max_val\n\n\ndef find_min(numbers):\n    \"\"\"Find and return the minimum value in a list.\"\"\"\n    if not numbers:\n        return None\n    min_val = numbers[0]\n    for num in numbers[1:]:\n        if num < min_val:\n            min_val = num\n    return min_val\n"
+  },
+  "correct_files": {
+    "search.py": "def find_max(numbers):\n    \"\"\"Find and return the maximum value in a list.\"\"\"\n    if not numbers:\n        return None\n    max_val = numbers[0]\n    for num in numbers[1:]:\n        if num > max_val:\n            max_val = num\n    return max_val\n\n\ndef find_min(numbers):\n    \"\"\"Find and return the minimum value in a list.\"\"\"\n    if not numbers:\n        return None\n    min_val = numbers[0]\n    for num in numbers[1:]:\n        if num < min_val:\n            min_val = num\n    return min_val\n"
+  },
+  "bugs": [
+    {
+      "file": "search.py",
+      "line": 5,
+      "bug_type": "logic_error",
+      "description": "Initializing max_val to 0 fails for lists of all negative numbers",
+      "severity": "high",
+      "fix": {
+        "original": "    max_val = 0",
+        "fixed": "    max_val = numbers[0]"
+      }
+    }
+  ],
+  "test_code": "from search import find_max\n\ndef test_positive():\n    assert find_max([1, 5, 3]) == 5\n\ndef test_negative():\n    assert find_max([-3, -1, -7]) == -1\n\ndef test_empty():\n    assert find_max([]) is None\n"
+}

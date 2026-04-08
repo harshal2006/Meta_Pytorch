@@ -1,0 +1,26 @@
+{
+  "id": "easy_009",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this Fibonacci function for correctness.",
+  "buggy_files": {
+    "fibonacci.py": "def fibonacci(n):\n    \"\"\"Return the nth Fibonacci number (0-indexed).\"\"\"\n    if n <= 0:\n        return 0\n    if n == 1:\n        return 1\n    a, b = 0, 1\n    for _ in range(2, n):\n        a, b = b, a + b\n    return b\n"
+  },
+  "correct_files": {
+    "fibonacci.py": "def fibonacci(n):\n    \"\"\"Return the nth Fibonacci number (0-indexed).\"\"\"\n    if n <= 0:\n        return 0\n    if n == 1:\n        return 1\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n"
+  },
+  "bugs": [
+    {
+      "file": "fibonacci.py",
+      "line": 8,
+      "bug_type": "off_by_one",
+      "description": "range(2, n) should be range(2, n + 1). Off by one causes fib(5) to return 3 instead of 5.",
+      "severity": "high",
+      "fix": {
+        "original": "    for _ in range(2, n):",
+        "fixed": "    for _ in range(2, n + 1):"
+      }
+    }
+  ],
+  "test_code": "from fibonacci import fibonacci\n\ndef test_base():\n    assert fibonacci(0) == 0\n    assert fibonacci(1) == 1\n\ndef test_sequence():\n    assert fibonacci(5) == 5\n    assert fibonacci(10) == 55\n"
+}

@@ -1,0 +1,35 @@
+# Version control
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.venv
+venv
+.eggs
+dist
+build
+
+# Development
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.vscode
+.idea
+*.swp
+*.swo
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Docs & misc
+README.md
+LICENSE
+*.md
+.gemini
+.agents

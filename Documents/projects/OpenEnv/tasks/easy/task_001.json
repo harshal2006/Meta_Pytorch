@@ -1,0 +1,26 @@
+{
+  "id": "easy_001",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this data processing function for bugs. Check the loop bounds carefully.",
+  "buggy_files": {
+    "processor.py": "def process_items(items):\n    \"\"\"Double each item in the list and return results.\"\"\"\n    results = []\n    for i in range(len(items) + 1):\n        results.append(items[i] * 2)\n    return results\n\n\ndef main():\n    data = [10, 20, 30, 40, 50]\n    output = process_items(data)\n    print(f\"Processed: {output}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  "correct_files": {
+    "processor.py": "def process_items(items):\n    \"\"\"Double each item in the list and return results.\"\"\"\n    results = []\n    for i in range(len(items)):\n        results.append(items[i] * 2)\n    return results\n\n\ndef main():\n    data = [10, 20, 30, 40, 50]\n    output = process_items(data)\n    print(f\"Processed: {output}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  "bugs": [
+    {
+      "file": "processor.py",
+      "line": 4,
+      "bug_type": "off_by_one",
+      "description": "range(len(items) + 1) iterates one past the end, causing IndexError",
+      "severity": "high",
+      "fix": {
+        "original": "    for i in range(len(items) + 1):",
+        "fixed": "    for i in range(len(items)):"
+      }
+    }
+  ],
+  "test_code": "from processor import process_items\n\ndef test_basic():\n    assert process_items([1, 2, 3]) == [2, 4, 6]\n\ndef test_empty():\n    assert process_items([]) == []\n\ndef test_single():\n    assert process_items([5]) == [10]\n"
+}

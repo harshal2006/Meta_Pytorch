@@ -1,0 +1,39 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# AI Code Review Environment — Docker Compose
+#
+# Usage:
+#   docker compose up --build        # Build and start the server
+#   docker compose up -d             # Start in background
+#   docker compose logs -f           # Follow logs
+#   docker compose down              # Stop and remove containers
+#
+# Smoke test after startup:
+#   docker compose exec app python smoke_test.py --offline
+# ═══════════════════════════════════════════════════════════════════════════════
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: code-review-env
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+        reservations:
+          memory: 256M
+          cpus: "0.25"

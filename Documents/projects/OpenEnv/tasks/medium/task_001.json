@@ -1,0 +1,39 @@
+{
+  "id": "medium_001",
+  "difficulty": "medium",
+  "max_steps": 25,
+  "review_prompt": "Review this user management module. Check both the User model and the service layer for bugs.",
+  "buggy_files": {
+    "user_model.py": "class User:\n    \"\"\"Represents a user in the system.\"\"\"\n    def __init__(self, user_id, name, email, age=None):\n        self.user_id = user_id\n        self.name = name\n        self.email = email\n        self.age = age\n\n    def is_adult(self):\n        \"\"\"Check if user is 18 or older.\"\"\"\n        if self.age is None:\n            return False\n        return self.age >= 18\n\n    def to_dict(self):\n        return {\n            \"user_id\": self.user_id,\n            \"name\": self.name,\n            \"email\": self.email,\n            \"age\": self.age,\n        }\n",
+    "user_service.py": "from user_model import User\n\n\nclass UserService:\n    def __init__(self):\n        self.users = {}\n\n    def add_user(self, user_id, name, email, age=None):\n        \"\"\"Add a new user to the system.\"\"\"\n        user = User(user_id, name, email, age)\n        self.users[user_id] = user\n        return user\n\n    def get_user(self, user_id):\n        \"\"\"Get user by ID. Returns None if not found.\"\"\"\n        return self.users[user_id]\n\n    def get_adult_users(self):\n        \"\"\"Return list of all adult users.\"\"\"\n        adults = []\n        for user in self.users.values():\n            if user.age > 18:\n                adults.append(user)\n        return adults\n\n    def delete_user(self, user_id):\n        \"\"\"Delete a user by ID.\"\"\"\n        if user_id in self.users:\n            del self.users[user_id]\n            return True\n        return False\n"
+  },
+  "correct_files": {
+    "user_model.py": "class User:\n    \"\"\"Represents a user in the system.\"\"\"\n    def __init__(self, user_id, name, email, age=None):\n        self.user_id = user_id\n        self.name = name\n        self.email = email\n        self.age = age\n\n    def is_adult(self):\n        \"\"\"Check if user is 18 or older.\"\"\"\n        if self.age is None:\n            return False\n        return self.age >= 18\n\n    def to_dict(self):\n        return {\n            \"user_id\": self.user_id,\n            \"name\": self.name,\n            \"email\": self.email,\n            \"age\": self.age,\n        }\n",
+    "user_service.py": "from user_model import User\n\n\nclass UserService:\n    def __init__(self):\n        self.users = {}\n\n    def add_user(self, user_id, name, email, age=None):\n        \"\"\"Add a new user to the system.\"\"\"\n        user = User(user_id, name, email, age)\n        self.users[user_id] = user\n        return user\n\n    def get_user(self, user_id):\n        \"\"\"Get user by ID. Returns None if not found.\"\"\"\n        return self.users.get(user_id)\n\n    def get_adult_users(self):\n        \"\"\"Return list of all adult users.\"\"\"\n        adults = []\n        for user in self.users.values():\n            if user.age is not None and user.age >= 18:\n                adults.append(user)\n        return adults\n\n    def delete_user(self, user_id):\n        \"\"\"Delete a user by ID.\"\"\"\n        if user_id in self.users:\n            del self.users[user_id]\n            return True\n        return False\n"
+  },
+  "bugs": [
+    {
+      "file": "user_service.py",
+      "line": 16,
+      "bug_type": "missing_check",
+      "description": "get_user uses direct dict access self.users[user_id] which raises KeyError. Should use self.users.get(user_id) to return None.",
+      "severity": "high",
+      "fix": {
+        "original": "        return self.users[user_id]",
+        "fixed": "        return self.users.get(user_id)"
+      }
+    },
+    {
+      "file": "user_service.py",
+      "line": 22,
+      "bug_type": "logic_error",
+      "description": "Two bugs: (1) user.age > 18 should be >= 18 to include 18-year-olds, (2) no None check on user.age causes TypeError when age is None.",
+      "severity": "high",
+      "fix": {
+        "original": "            if user.age > 18:",
+        "fixed": "            if user.age is not None and user.age >= 18:"
+      }
+    }
+  ],
+  "test_code": "from user_service import UserService\n\ndef test_get_missing():\n    svc = UserService()\n    assert svc.get_user(\"nonexistent\") is None\n\ndef test_adults():\n    svc = UserService()\n    svc.add_user(\"1\", \"Alice\", \"a@b.com\", 18)\n    svc.add_user(\"2\", \"Bob\", \"b@b.com\", 17)\n    svc.add_user(\"3\", \"Carol\", \"c@b.com\")\n    adults = svc.get_adult_users()\n    assert len(adults) == 1\n    assert adults[0].name == \"Alice\"\n"
+}

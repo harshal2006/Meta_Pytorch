@@ -1,0 +1,40 @@
+{
+  "id": "expert_002", "difficulty": "expert", "max_steps": 50,
+  "review_prompt": "Review this LRU cache with persistence layer. Some patterns may look unusual but are correct. Only flag real bugs.",
+  "buggy_files": {
+    "lru_cache.py": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=True)\n",
+    "persistent_cache.py": "import json\nimport os\nfrom lru_cache import LRUCache\n\nclass PersistentCache(LRUCache):\n    def __init__(self, capacity, filepath):\n        super().__init__(capacity)\n        self.filepath = filepath\n        self._load()\n\n    def _load(self):\n        if os.path.exists(self.filepath):\n            with open(self.filepath, 'r') as f:\n                data = json.load(f)\n                for key, value in data.items():\n                    self.put(key, value)\n\n    def _save(self):\n        with open(self.filepath, 'w') as f:\n            json.dump(dict(self.cache), f)\n\n    def put(self, key, value):\n        super().put(key, value)\n        # Intentionally NOT calling _save() on every put\n        # Persistence is done explicitly via flush()\n\n    def flush(self):\n        self._save()\n",
+    "cache_manager.py": "from persistent_cache import PersistentCache\n\nclass CacheManager:\n    def __init__(self):\n        self.caches = {}\n\n    def create_cache(self, name, capacity=100, filepath=None):\n        if filepath:\n            cache = PersistentCache(capacity, filepath)\n        else:\n            from lru_cache import LRUCache\n            cache = LRUCache(capacity)\n        self.caches[name] = cache\n        return cache\n\n    def get_cache(self, name):\n        return self.caches.get(name)\n\n    def flush_all(self):\n        for cache in self.caches.values():\n            if hasattr(cache, 'flush'):\n                cache.flush()\n\n    def get_stats(self):\n        stats = {}\n        for name, cache in self.caches.items():\n            stats[name] = {\n                'size': len(cache.cache),\n                'capacity': cache.capacity,\n                'utilization': len(cache.cache) / cache.capacity,\n            }\n        return stats\n"
+  },
+  "correct_files": {
+    "lru_cache.py": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n",
+    "persistent_cache.py": "import json\nimport os\nfrom lru_cache import LRUCache\n\nclass PersistentCache(LRUCache):\n    def __init__(self, capacity, filepath):\n        super().__init__(capacity)\n        self.filepath = filepath\n        self._load()\n\n    def _load(self):\n        if os.path.exists(self.filepath):\n            with open(self.filepath, 'r') as f:\n                data = json.load(f)\n                for key, value in data.items():\n                    self.put(key, value)\n\n    def _save(self):\n        with open(self.filepath, 'w') as f:\n            json.dump(dict(self.cache), f)\n\n    def put(self, key, value):\n        super().put(key, value)\n        # Intentionally NOT calling _save() on every put\n        # Persistence is done explicitly via flush()\n\n    def flush(self):\n        self._save()\n",
+    "cache_manager.py": "from persistent_cache import PersistentCache\n\nclass CacheManager:\n    def __init__(self):\n        self.caches = {}\n\n    def create_cache(self, name, capacity=100, filepath=None):\n        if filepath:\n            cache = PersistentCache(capacity, filepath)\n        else:\n            from lru_cache import LRUCache\n            cache = LRUCache(capacity)\n        self.caches[name] = cache\n        return cache\n\n    def get_cache(self, name):\n        return self.caches.get(name)\n\n    def flush_all(self):\n        for cache in self.caches.values():\n            if hasattr(cache, 'flush'):\n                cache.flush()\n\n    def get_stats(self):\n        stats = {}\n        for name, cache in self.caches.items():\n            stats[name] = {\n                'size': len(cache.cache),\n                'capacity': cache.capacity,\n                'utilization': len(cache.cache) / cache.capacity,\n            }\n        return stats\n"
+  },
+  "bugs": [
+    {
+      "file": "lru_cache.py", "line": 19, "bug_type": "logic_error",
+      "description": "popitem(last=True) evicts the MOST recently used item. LRU should evict LEAST recently used: popitem(last=False).",
+      "severity": "critical",
+      "fix": { "original": "            self.cache.popitem(last=True)", "fixed": "            self.cache.popitem(last=False)" }
+    }
+  ],
+  "red_herrings": [
+    {
+      "file": "lru_cache.py",
+      "line": 10,
+      "description": "Returning -1 for cache miss instead of None is a valid pattern (common in LeetCode-style LRU implementations)."
+    },
+    {
+      "file": "persistent_cache.py",
+      "line": 24,
+      "description": "Not calling _save() on every put looks like a bug but is intentional — the comment explains persistence is done via explicit flush()."
+    },
+    {
+      "file": "cache_manager.py",
+      "line": 20,
+      "description": "Using hasattr() check for flush looks fragile but is correct duck-typing for polymorphic cache handling."
+    }
+  ],
+  "test_code": "from lru_cache import LRUCache\ndef test_lru_eviction():\n    cache = LRUCache(2)\n    cache.put('a', 1)\n    cache.put('b', 2)\n    cache.get('a')  # 'a' is now most recently used\n    cache.put('c', 3)  # should evict 'b' (least recently used)\n    assert cache.get('a') == 1\n    assert cache.get('b') == -1\n    assert cache.get('c') == 3\n"
+}

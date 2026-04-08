@@ -1,0 +1,39 @@
+{
+  "id": "medium_006",
+  "difficulty": "medium",
+  "max_steps": 25,
+  "review_prompt": "Review this linked list implementation. Pay attention to edge cases in insertion and deletion.",
+  "buggy_files": {
+    "linked_list.py": "class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n\n\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n        self.size = 0\n\n    def append(self, data):\n        new_node = Node(data)\n        if not self.head:\n            self.head = new_node\n            self.size += 1\n            return\n        current = self.head\n        while current.next:\n            current = current.next\n        current.next = new_node\n        self.size += 1\n\n    def delete(self, data):\n        \"\"\"Delete first occurrence of data.\"\"\"\n        if not self.head:\n            return False\n        if self.head.data == data:\n            self.head = self.head.next\n            return True\n        current = self.head\n        while current.next:\n            if current.next.data == data:\n                current.next = current.next.next\n                return True\n            current = current.next\n        return False\n\n    def to_list(self):\n        result = []\n        current = self.head\n        while current:\n            result.append(current.data)\n            current = current.next\n        return result\n",
+    "list_utils.py": "from linked_list import LinkedList\n\n\ndef merge_sorted(list1, list2):\n    \"\"\"Merge two sorted linked lists into one sorted list.\"\"\"\n    result = LinkedList()\n    l1 = list1.head\n    l2 = list2.head\n\n    while l1 and l2:\n        if l1.data <= l2.data:\n            result.append(l1.data)\n            l1 = l1.next\n        else:\n            result.append(l2.data)\n            l2 = l2.next\n\n    while l1:\n        result.append(l1.data)\n        l1 = l1.next\n\n    return result\n"
+  },
+  "correct_files": {
+    "linked_list.py": "class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n\n\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n        self.size = 0\n\n    def append(self, data):\n        new_node = Node(data)\n        if not self.head:\n            self.head = new_node\n            self.size += 1\n            return\n        current = self.head\n        while current.next:\n            current = current.next\n        current.next = new_node\n        self.size += 1\n\n    def delete(self, data):\n        \"\"\"Delete first occurrence of data.\"\"\"\n        if not self.head:\n            return False\n        if self.head.data == data:\n            self.head = self.head.next\n            self.size -= 1\n            return True\n        current = self.head\n        while current.next:\n            if current.next.data == data:\n                current.next = current.next.next\n                self.size -= 1\n                return True\n            current = current.next\n        return False\n\n    def to_list(self):\n        result = []\n        current = self.head\n        while current:\n            result.append(current.data)\n            current = current.next\n        return result\n",
+    "list_utils.py": "from linked_list import LinkedList\n\n\ndef merge_sorted(list1, list2):\n    \"\"\"Merge two sorted linked lists into one sorted list.\"\"\"\n    result = LinkedList()\n    l1 = list1.head\n    l2 = list2.head\n\n    while l1 and l2:\n        if l1.data <= l2.data:\n            result.append(l1.data)\n            l1 = l1.next\n        else:\n            result.append(l2.data)\n            l2 = l2.next\n\n    while l1:\n        result.append(l1.data)\n        l1 = l1.next\n\n    while l2:\n        result.append(l2.data)\n        l2 = l2.next\n\n    return result\n"
+  },
+  "bugs": [
+    {
+      "file": "linked_list.py",
+      "line": 30,
+      "bug_type": "logic_error",
+      "description": "delete() doesn't decrement self.size when removing a node, causing size tracking to be wrong.",
+      "severity": "medium",
+      "fix": {
+        "original": "            self.head = self.head.next\n            return True",
+        "fixed": "            self.head = self.head.next\n            self.size -= 1\n            return True"
+      }
+    },
+    {
+      "file": "list_utils.py",
+      "line": 22,
+      "bug_type": "logic_error",
+      "description": "merge_sorted doesn't append remaining elements from list2 when list1 is exhausted. Missing 'while l2' loop.",
+      "severity": "high",
+      "fix": {
+        "original": "    return result",
+        "fixed": "    while l2:\n        result.append(l2.data)\n        l2 = l2.next\n\n    return result"
+      }
+    }
+  ],
+  "test_code": "from linked_list import LinkedList\nfrom list_utils import merge_sorted\n\ndef test_delete_size():\n    ll = LinkedList()\n    ll.append(1)\n    ll.append(2)\n    ll.delete(1)\n    assert ll.size == 1\n\ndef test_merge():\n    l1 = LinkedList()\n    l1.append(1)\n    l1.append(3)\n    l2 = LinkedList()\n    l2.append(2)\n    l2.append(4)\n    merged = merge_sorted(l1, l2)\n    assert merged.to_list() == [1, 2, 3, 4]\n"
+}

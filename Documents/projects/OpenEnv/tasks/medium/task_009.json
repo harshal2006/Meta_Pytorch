@@ -1,0 +1,21 @@
+{
+  "id": "medium_009", "difficulty": "medium", "max_steps": 25,
+  "review_prompt": "Review this event emitter pattern. Check listener registration and event emission.",
+  "buggy_files": {
+    "emitter.py": "class EventEmitter:\n    def __init__(self):\n        self._listeners = {}\n\n    def on(self, event, callback):\n        if event not in self._listeners:\n            self._listeners[event] = []\n        self._listeners[event] = [callback]\n\n    def emit(self, event, *args, **kwargs):\n        if event in self._listeners:\n            for callback in self._listeners[event]:\n                callback(*args, **kwargs)\n\n    def off(self, event, callback):\n        if event in self._listeners:\n            self._listeners[event] = [\n                cb for cb in self._listeners[event] if cb != callback\n            ]\n",
+    "logger.py": "from emitter import EventEmitter\n\nclass Logger:\n    def __init__(self, emitter):\n        self.emitter = emitter\n        self.logs = []\n        self.emitter.on('log', self._handle_log)\n\n    def _handle_log(self, message, level='INFO'):\n        self.logs.append(f\"[{level}] {message}\")\n\n    def get_logs(self):\n        return self.logs\n"
+  },
+  "correct_files": {
+    "emitter.py": "class EventEmitter:\n    def __init__(self):\n        self._listeners = {}\n\n    def on(self, event, callback):\n        if event not in self._listeners:\n            self._listeners[event] = []\n        self._listeners[event].append(callback)\n\n    def emit(self, event, *args, **kwargs):\n        if event in self._listeners:\n            for callback in self._listeners[event]:\n                callback(*args, **kwargs)\n\n    def off(self, event, callback):\n        if event in self._listeners:\n            self._listeners[event] = [\n                cb for cb in self._listeners[event] if cb != callback\n            ]\n",
+    "logger.py": "from emitter import EventEmitter\n\nclass Logger:\n    def __init__(self, emitter):\n        self.emitter = emitter\n        self.logs = []\n        self.emitter.on('log', self._handle_log)\n\n    def _handle_log(self, message, level='INFO'):\n        self.logs.append(f\"[{level}] {message}\")\n\n    def get_logs(self):\n        return self.logs\n"
+  },
+  "bugs": [
+    {
+      "file": "emitter.py", "line": 8, "bug_type": "logic_error",
+      "description": "on() replaces the listener list with [callback] instead of appending. Only one listener per event is kept.",
+      "severity": "high",
+      "fix": { "original": "        self._listeners[event] = [callback]", "fixed": "        self._listeners[event].append(callback)" }
+    }
+  ],
+  "test_code": "from emitter import EventEmitter\ndef test_multiple_listeners():\n    e = EventEmitter()\n    results = []\n    e.on('test', lambda: results.append('a'))\n    e.on('test', lambda: results.append('b'))\n    e.emit('test')\n    assert results == ['a', 'b']\n"
+}

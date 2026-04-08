@@ -1,0 +1,26 @@
+{
+  "id": "easy_008",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this function that removes duplicates from a list while preserving order.",
+  "buggy_files": {
+    "dedup.py": "def remove_duplicates(items):\n    \"\"\"Remove duplicates from list while preserving order.\"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item in seen:\n            result.append(item)\n        seen.add(item)\n    return result\n"
+  },
+  "correct_files": {
+    "dedup.py": "def remove_duplicates(items):\n    \"\"\"Remove duplicates from list while preserving order.\"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n        seen.add(item)\n    return result\n"
+  },
+  "bugs": [
+    {
+      "file": "dedup.py",
+      "line": 6,
+      "bug_type": "wrong_operator",
+      "description": "Condition is inverted: 'if item in seen' should be 'if item not in seen'. Currently keeps only duplicates.",
+      "severity": "high",
+      "fix": {
+        "original": "        if item in seen:",
+        "fixed": "        if item not in seen:"
+      }
+    }
+  ],
+  "test_code": "from dedup import remove_duplicates\n\ndef test_basic():\n    assert remove_duplicates([1, 2, 2, 3, 1]) == [1, 2, 3]\n\ndef test_no_dups():\n    assert remove_duplicates([1, 2, 3]) == [1, 2, 3]\n\ndef test_empty():\n    assert remove_duplicates([]) == []\n"
+}

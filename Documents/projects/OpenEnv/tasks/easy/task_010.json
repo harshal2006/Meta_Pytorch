@@ -1,0 +1,26 @@
+{
+  "id": "easy_010",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this function that flattens a nested list.",
+  "buggy_files": {
+    "flatten.py": "def flatten(nested_list):\n    \"\"\"Flatten a nested list into a single-level list.\"\"\"\n    result = []\n    for item in nested_list:\n        if isinstance(item, list):\n            result.append(flatten(item))\n        else:\n            result.append(item)\n    return result\n"
+  },
+  "correct_files": {
+    "flatten.py": "def flatten(nested_list):\n    \"\"\"Flatten a nested list into a single-level list.\"\"\"\n    result = []\n    for item in nested_list:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result\n"
+  },
+  "bugs": [
+    {
+      "file": "flatten.py",
+      "line": 6,
+      "bug_type": "incorrect_api_usage",
+      "description": "Should use result.extend() not result.append() for recursive case. append adds a list as element instead of flattening.",
+      "severity": "high",
+      "fix": {
+        "original": "            result.append(flatten(item))",
+        "fixed": "            result.extend(flatten(item))"
+      }
+    }
+  ],
+  "test_code": "from flatten import flatten\n\ndef test_flat():\n    assert flatten([1, [2, 3], [4, [5]]]) == [1, 2, 3, 4, 5]\n\ndef test_already_flat():\n    assert flatten([1, 2, 3]) == [1, 2, 3]\n\ndef test_empty():\n    assert flatten([]) == []\n"
+}

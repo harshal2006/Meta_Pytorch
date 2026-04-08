@@ -1,0 +1,26 @@
+{
+  "id": "easy_005",
+  "difficulty": "easy",
+  "max_steps": 15,
+  "review_prompt": "Review this factorial function for correctness.",
+  "buggy_files": {
+    "math_utils.py": "def factorial(n):\n    \"\"\"Calculate factorial of n.\"\"\"\n    if n < 0:\n        raise ValueError(\"Factorial not defined for negative numbers\")\n    if n == 0:\n        return 0\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result\n\n\ndef is_even(n):\n    \"\"\"Check if a number is even.\"\"\"\n    return n % 2 == 0\n"
+  },
+  "correct_files": {
+    "math_utils.py": "def factorial(n):\n    \"\"\"Calculate factorial of n.\"\"\"\n    if n < 0:\n        raise ValueError(\"Factorial not defined for negative numbers\")\n    if n == 0:\n        return 1\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result\n\n\ndef is_even(n):\n    \"\"\"Check if a number is even.\"\"\"\n    return n % 2 == 0\n"
+  },
+  "bugs": [
+    {
+      "file": "math_utils.py",
+      "line": 6,
+      "bug_type": "wrong_return",
+      "description": "factorial(0) should return 1, not 0. 0! = 1 by definition.",
+      "severity": "high",
+      "fix": {
+        "original": "        return 0",
+        "fixed": "        return 1"
+      }
+    }
+  ],
+  "test_code": "from math_utils import factorial\n\ndef test_zero():\n    assert factorial(0) == 1\n\ndef test_positive():\n    assert factorial(5) == 120\n\ndef test_one():\n    assert factorial(1) == 1\n"
+}
