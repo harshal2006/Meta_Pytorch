@@ -51,7 +51,9 @@ async def verify_api_key(request: Request, call_next):
     if request.url.path in ["/health", "/docs", "/openapi.json"]:
         return await call_next(request)
 
-    if config.api_key_required:
+    # Only enforce if required AND an API key is actually set.
+    # This prevents lock-outs if the user forgets to set a key.
+    if config.api_key_required and config.api_key:
         # Check both X-API-Key header and standard Bearer token
         api_key = request.headers.get("X-API-Key")
         auth_header = request.headers.get("Authorization")
