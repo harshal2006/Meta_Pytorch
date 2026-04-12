@@ -79,7 +79,11 @@ def run_baseline_agent(env: CodeReviewEnv, task_id: Optional[str] = None,
     via pattern matching, and submits a review.
     """
     # Create session
-    env.create_session()
+    try:
+        env.create_session()
+    except Exception as e:
+        print(f"Failed to create session: {e}", file=sys.stderr)
+        return 0.0
 
     try:
         # Reset to task
@@ -158,8 +162,14 @@ def run_baseline_agent(env: CodeReviewEnv, task_id: Optional[str] = None,
 
         return score
 
+    except Exception as e:
+        print(f"Error during baseline run: {e}", file=sys.stderr)
+        return 0.0
     finally:
-        env.close_session()
+        try:
+            env.close_session()
+        except Exception:
+            pass
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -254,7 +264,11 @@ def run_llm_agent(env: CodeReviewEnv, api_key: str,
                   max_steps: int = 25,
                   api_base: str = "https://api.openai.com/v1") -> float:
     """LLM-powered agent that uses GPT to drive code review decisions."""
-    env.create_session()
+    try:
+        env.create_session()
+    except Exception as e:
+        print(f"Failed to create session: {e}", file=sys.stderr)
+        return 0.0
 
     try:
         kwargs = {}
@@ -324,8 +338,14 @@ def run_llm_agent(env: CodeReviewEnv, api_key: str,
 
         return 0.0
 
+    except Exception as e:
+        print(f"Error during LLM run: {e}", file=sys.stderr)
+        return 0.0
     finally:
-        env.close_session()
+        try:
+            env.close_session()
+        except Exception:
+            pass
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

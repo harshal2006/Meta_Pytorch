@@ -48,17 +48,22 @@ class CodeReviewEnv:
         if self.session_id:
             params["session_id"] = self.session_id
 
-        resp = self.client.post(
-            f"{self.server_url}/mcp",
-            json={
-                "jsonrpc": "2.0",
-                "id": self._next_id(),
-                "method": method,
-                "params": params,
-            },
-        )
-        resp.raise_for_status()
-        data = resp.json()
+        try:
+            resp = self.client.post(
+                f"{self.server_url}/mcp",
+                json={
+                    "jsonrpc": "2.0",
+                    "id": self._next_id(),
+                    "method": method,
+                    "params": params,
+                },
+            )
+            resp.raise_for_status()
+            data = resp.json()
+        except httpx.RequestError as e:
+            raise RuntimeError(f"Network error during MCP call: {e}")
+        except Exception as e:
+            raise RuntimeError(f"Parsing or other error: {e}")
 
         if "error" in data:
             raise RuntimeError(f"MCP error: {data['error']}")

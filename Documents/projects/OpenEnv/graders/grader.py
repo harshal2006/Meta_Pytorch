@@ -1,14 +1,3 @@
-"""
-Deterministic Grader for the AI Code Review Environment.
-
-Scores agent performance on a scale of [0.0, 1.0] across four dimensions:
-1. Bug Detection (40%)
-2. Fix Quality (35%)
-3. False Positive Rate (15%)
-4. Review Completeness (10%)
-
-All scoring is deterministic — same inputs always produce same outputs.
-"""
 
 import ast
 from typing import Any, Dict, List, Optional
