@@ -10,7 +10,7 @@ from openenv.core.env_server.types import Action, Observation
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from server.code_review_env import CodeReviewEnvironment
+from server.code_review_env import CodeReviewEnvironment, CodeReviewObservation
 from server.config import config
 from server.logger import logger
 from server.middleware import rate_limit_middleware, prune_buckets
@@ -21,7 +21,7 @@ import uvicorn
 app = create_app(
     env=CodeReviewEnvironment,
     action_cls=Action,
-    observation_cls=Observation,
+    observation_cls=CodeReviewObservation,
     env_name="code_review_env",
 )
 

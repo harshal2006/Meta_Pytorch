@@ -31,6 +31,16 @@ from models import (
     AgentFinding, AgentPatch, BugEntry, EnvState, ReviewPhase,
     BugType, Severity,
 )
+from pydantic import Field
+
+class CodeReviewObservation(Observation):
+    task_id: str = ""
+    difficulty: str = ""
+    file_list: List[str] = Field(default_factory=list)
+    instructions: str = ""
+    max_steps: int = 0
+    status: str = ""
+
 from server.task_loader import get_task
 from server.reward import compute_step_reward
 from graders.grader import grade
@@ -256,7 +266,17 @@ class CodeReviewEnvironment(MCPEnvironment):
             seed=seed, episode_id=episode_id,
             task_id=task_id, difficulty=difficulty,
         )
-        return Observation(done=False, reward=0.0, metadata=metadata)
+        return CodeReviewObservation(
+            done=False, 
+            reward=0.0, 
+            metadata=metadata,
+            task_id=metadata["task_id"],
+            difficulty=metadata["difficulty"],
+            file_list=metadata["file_list"],
+            instructions=metadata["instructions"],
+            max_steps=metadata["max_steps"],
+            status=metadata["status"]
+        )
 
     def _step_impl(
         self,
